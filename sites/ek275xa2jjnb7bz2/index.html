@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>در حال بروزرسانی</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+
+  body {
+    font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 45%, #111827 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+  }
+
+  /* درخشش‌های پس‌زمینه */
+  body::before,
+  body::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  body::before {
+    width: 320px;
+    height: 320px;
+    background: #3b82f6;
+    top: -100px;
+    right: -100px;
+  }
+  body::after {
+    width: 280px;
+    height: 280px;
+    background: #8b5cf6;
+    bottom: -120px;
+    left: -110px;
+  }
+
+  .popup {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 28px;
+    padding: 32px 24px 28px;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.94); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .image-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+
+  .image-wrap img {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 18px;
+    filter: drop-shadow(0 10px 25px rgba(59, 130, 246, 0.35));
+    animation: floaty 3.5s ease-in-out infinite;
+  }
+
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+
+  .title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .desc {
+    font-size: 14.5px;
+    font-weight: 400;
+    color: #cbd5e1;
+    line-height: 2;
+    letter-spacing: 0.2px;
+  }
+
+  .spinner {
+    width: 34px;
+    height: 34px;
+    margin: 22px auto 0;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.15);
+    border-top-color: #60a5fa;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (max-height: 640px) {
+    .popup { padding: 24px 20px 22px; border-radius: 24px; }
+    .image-wrap img { max-width: 170px; }
+    .title { font-size: 17px; }
+    .desc { font-size: 13.5px; }
+    .spinner { margin-top: 16px; width: 28px; height: 28px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="popup">
+    <div class="image-wrap">
+      <img src="/assets/asset_21.png" alt="بروزرسانی اپلیکیشن">
+    </div>
+    <div class="title">اپلیکیشن در حال حاضر در دسترس نیست</div>
+    <div class="desc">
+      در حال بروزرسانی هستیم.<br>
+      لطفاً مدتی صبر کنید و بعداً دوباره تلاش کنید.
+    </div>
+    <div class="spinner"></div>
+  </div>
+
+</body>
+</html>
