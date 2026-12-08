@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f8fafc">
+<meta name="theme-color" content="#FFF9FB">
 <title>در حال بروزرسانی</title>
 <style>
   * {
@@ -22,121 +22,140 @@
 
   body {
     font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #f8fafc;
+    background: #FFF9FB;
     display: flex; align-items: center; justify-content: center;
     padding: 24px;
     position: relative;
   }
 
+  /* لکه‌های رنگی شاد پشت کارت */
   body::before {
     content: '';
     position: absolute; inset: 0;
-    background:
-      radial-gradient(circle at 15% 20%, #e0e7ff 0%, transparent 45%),
-      radial-gradient(circle at 85% 80%, #dbeafe 0%, transparent 45%),
-      radial-gradient(circle at 50% 50%, #fef3f8 0%, transparent 60%);
     pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 18%, #FFD6E8 0%, transparent 42%),
+      radial-gradient(circle at 88% 22%, #FFF3B0 0%, transparent 45%),
+      radial-gradient(circle at 18% 85%, #C8F4DD 0%, transparent 45%),
+      radial-gradient(circle at 85% 88%, #D4E6FF 0%, transparent 45%);
   }
 
   .card {
     position: relative; z-index: 1;
     width: 100%; max-width: 360px;
-    background: #ffffff;
-    border-radius: 32px;
-    padding: 40px 28px 36px;
+    background: #FFFFFF;
+    border-radius: 36px;
+    padding: 40px 26px 34px;
     text-align: center;
     box-shadow:
-      0 1px 3px rgba(15,23,42,0.04),
-      0 8px 24px rgba(15,23,42,0.06),
-      0 24px 64px rgba(15,23,42,0.06);
-    animation: enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      0 4px 8px rgba(255, 107, 157, 0.08),
+      0 16px 40px rgba(255, 107, 157, 0.12),
+      0 28px 60px rgba(78, 144, 255, 0.10);
+    animation: enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes enter {
-    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    from { opacity: 0; transform: translateY(24px) scale(0.94); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
+  /* تصویر + هاله‌ی رنگی */
   .image-wrap {
     display: flex; justify-content: center; align-items: center;
     min-height: 140px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .image-wrap::after {
+    content: '';
+    position: absolute; inset: 12% 20%;
+    background: linear-gradient(135deg, #FFE5F0 0%, #FFF6D9 50%, #DDF7EE 100%);
+    border-radius: 50%;
+    filter: blur(30px);
+    z-index: -1;
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 0.6; transform: scale(0.95); }
+    50%      { opacity: 1;   transform: scale(1.05); }
   }
 
   .image-wrap img {
     max-width: 180px; max-height: 160px;
     width: auto; height: auto;
     object-fit: contain;
+    border-radius: 16px;
     animation: float 4s ease-in-out infinite;
   }
-
   @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-6px); }
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-8px) rotate(2deg); }
   }
 
+  /* آیکون جایگزین اگر همه مسیرها شکست خوردند */
   .fallback-icon {
-    width: 120px; height: 120px;
+    width: 130px; height: 130px;
     display: flex; align-items: center; justify-content: center;
     border-radius: 50%;
-    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-    color: #2563eb;
+    background: linear-gradient(135deg, #FFE5F0 0%, #FFF6D9 100%);
+    font-size: 64px;
     animation: float 4s ease-in-out infinite;
   }
-  .fallback-icon svg { width: 56px; height: 56px; }
 
+  /* بج صورتی فان */
   .badge {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 16px;
-    background: #eff6ff; color: #1d4ed8;
+    padding: 8px 18px;
+    background: linear-gradient(135deg, #FF6B9D 0%, #FF8FAB 100%);
+    color: #fff;
     border-radius: 999px;
-    font-size: 12px; font-weight: 600;
+    font-size: 12.5px; font-weight: 700;
     margin-bottom: 18px;
     letter-spacing: 0.2px;
+    box-shadow: 0 6px 18px rgba(255, 107, 157, 0.35);
+    animation: badgePulse 2s ease-in-out infinite;
   }
-  .badge::before {
-    content: '';
-    width: 7px; height: 7px; border-radius: 50%;
-    background: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
-    animation: pulse 1.5s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50%      { transform: scale(0.75); opacity: 0.6; }
+  @keyframes badgePulse {
+    0%, 100% { box-shadow: 0 6px 18px rgba(255, 107, 157, 0.35); }
+    50%      { box-shadow: 0 9px 28px rgba(255, 107, 157, 0.55); }
   }
 
   .title {
-    font-size: 18px; font-weight: 700;
-    color: #0f172a;
+    font-size: 18.5px; font-weight: 800;
+    color: #1F2937;
     margin-bottom: 12px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .desc {
     font-size: 14px;
-    color: #64748b;
+    color: #6B7280;
     line-height: 2;
+    font-weight: 500;
   }
 
+  /* اسپینر رنگین‌کمانی */
   .spinner {
-    width: 34px; height: 34px;
+    width: 42px; height: 42px;
     margin: 26px auto 0;
     border-radius: 50%;
-    border: 3px solid #e2e8f0;
-    border-top-color: #3b82f6;
-    animation: spin 0.8s linear infinite;
+    border: 4px solid transparent;
+    border-top-color: #FF6B9D;
+    border-right-color: #FFD93D;
+    border-bottom-color: #6BCB77;
+    border-left-color: #4D96FF;
+    animation: spin 1s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  @media (max-height: 640px) {
-    .card { padding: 28px 22px; border-radius: 26px; }
-    .image-wrap { min-height: 100px; margin-bottom: 14px; }
+  @media (max-height: 660px) {
+    .card { padding: 28px 22px 24px; border-radius: 30px; }
+    .image-wrap { min-height: 100px; margin-bottom: 12px; }
     .image-wrap img { max-width: 130px; max-height: 120px; }
     .title { font-size: 16px; }
-    .desc  { font-size: 13px; }
-    .spinner { width: 28px; height: 28px; margin-top: 18px; }
+    .desc  { font-size: 13px; line-height: 1.9; }
+    .spinner { width: 34px; height: 34px; margin-top: 18px; }
+    .badge { margin-bottom: 14px; }
   }
 </style>
 </head>
@@ -144,15 +163,10 @@
 
   <div class="card">
     <div class="image-wrap" id="imgWrap">
-      <!-- مسیر نسبی - در WebView با file:///android_asset/ درست کار می‌کند -->
-      <img
-        src="assets/asset_21.png"
-        alt="بروزرسانی اپلیکیشن"
-        onerror="loadFallback(this)"
-      >
+      <img id="mainImg" src="assets/asset_21.png" alt="بروزرسانی اپلیکیشن">
     </div>
 
-    <div class="badge">در حال بروزرسانی</div>
+    <div class="badge">✨ در حال بروزرسانی</div>
 
     <div class="title">اپلیکیشن در حال حاضر در دسترس نیست</div>
     <div class="desc">
@@ -164,22 +178,33 @@
   </div>
 
   <script>
-    let triedAlt = false;
-    function loadFallback(img) {
-      if (!triedAlt) {
-        triedAlt = true;
-        img.src = '/assets/asset_21.png'; // تلاش دوم: مسیر مطلق
-        return;
+    /* مسیرهای ممکن — به ترتیب اولویت امتحان می‌شوند */
+    var candidates = [
+      'assets/asset_21.png',                        /* HTML در ریشه assets + تصویر در assets/assets/ */
+      'asset_21.png',                               /* HTML و تصویر هر دو در ریشه assets (رایج‌ترین) */
+      '/assets/asset_21.png',                       /* وب‌سرور / localhost */
+      'file:///android_asset/assets/asset_21.png',  /* Android WebView مطلق — زیرپوشه */
+      'file:///android_asset/asset_21.png'          /* Android WebView مطلق — ریشه assets */
+    ];
+
+    var idx = 0;
+    var img = document.getElementById('mainImg');
+
+    function tryNext() {
+      idx++;
+      if (idx < candidates.length) {
+        img.src = candidates[idx];
+      } else {
+        /* همه مسیرها شکست خوردند */
+        document.getElementById('imgWrap').innerHTML =
+          '<div class="fallback-icon">🚀</div>';
       }
-      // اگر هر دو شکست خورد، آیکون جایگزین نمایش بده
-      document.getElementById('imgWrap').innerHTML = `
-        <div class="fallback-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 7v5l3 2"/>
-          </svg>
-        </div>`;
+    }
+
+    img.onerror = tryNext;
+    /* اگر مسیر اول قبل از اتصال onerror شکست خورده باشد */
+    if (img.complete && img.naturalWidth === 0) {
+      tryNext();
     }
   </script>
 
