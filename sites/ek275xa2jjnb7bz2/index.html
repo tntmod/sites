@@ -3,158 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#f8fafc">
 <title>در حال بروزرسانی</title>
 <style>
   * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+    margin: 0; padding: 0; box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
+    -webkit-user-select: none; user-select: none;
   }
 
   html, body {
-    height: 100%;
-    width: 100%;
+    height: 100%; width: 100%;
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: manipulation;
   }
 
   body {
-    font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
-    background: linear-gradient(160deg, #0f172a 0%, #1e293b 45%, #111827 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc;
+    display: flex; align-items: center; justify-content: center;
     padding: 24px;
     position: relative;
   }
 
-  /* درخشش‌های پس‌زمینه */
-  body::before,
-  body::after {
+  body::before {
     content: '';
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.45;
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, #e0e7ff 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, #dbeafe 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, #fef3f8 0%, transparent 60%);
     pointer-events: none;
   }
-  body::before {
-    width: 320px;
-    height: 320px;
-    background: #3b82f6;
-    top: -100px;
-    right: -100px;
-  }
-  body::after {
-    width: 280px;
-    height: 280px;
-    background: #8b5cf6;
-    bottom: -120px;
-    left: -110px;
-  }
 
-  .popup {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 380px;
-    background: rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 28px;
-    padding: 32px 24px 28px;
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 360px;
+    background: #ffffff;
+    border-radius: 32px;
+    padding: 40px 28px 36px;
     text-align: center;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow:
+      0 1px 3px rgba(15,23,42,0.04),
+      0 8px 24px rgba(15,23,42,0.06),
+      0 24px 64px rgba(15,23,42,0.06);
+    animation: enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  @keyframes popIn {
-    from { opacity: 0; transform: translateY(30px) scale(0.94); }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .image-wrap {
-    width: 100%;
-    display: flex;
-    justify-content: center;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 140px;
     margin-bottom: 22px;
   }
 
   .image-wrap img {
-    width: 100%;
-    max-width: 220px;
-    height: auto;
+    max-width: 180px; max-height: 160px;
+    width: auto; height: auto;
     object-fit: contain;
-    border-radius: 18px;
-    filter: drop-shadow(0 10px 25px rgba(59, 130, 246, 0.35));
-    animation: floaty 3.5s ease-in-out infinite;
+    animation: float 4s ease-in-out infinite;
   }
 
-  @keyframes floaty {
+  @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-8px); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  .fallback-icon {
+    width: 120px; height: 120px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #2563eb;
+    animation: float 4s ease-in-out infinite;
+  }
+  .fallback-icon svg { width: 56px; height: 56px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px;
+    background: #eff6ff; color: #1d4ed8;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    margin-bottom: 18px;
+    letter-spacing: 0.2px;
+  }
+  .badge::before {
+    content: '';
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(0.75); opacity: 0.6; }
   }
 
   .title {
-    font-size: 19px;
-    font-weight: 700;
-    color: #ffffff;
+    font-size: 18px; font-weight: 700;
+    color: #0f172a;
     margin-bottom: 12px;
     line-height: 1.6;
   }
 
   .desc {
-    font-size: 14.5px;
-    font-weight: 400;
-    color: #cbd5e1;
+    font-size: 14px;
+    color: #64748b;
     line-height: 2;
-    letter-spacing: 0.2px;
   }
 
   .spinner {
-    width: 34px;
-    height: 34px;
-    margin: 22px auto 0;
+    width: 34px; height: 34px;
+    margin: 26px auto 0;
     border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.15);
-    border-top-color: #60a5fa;
-    animation: spin 0.9s linear infinite;
+    border: 3px solid #e2e8f0;
+    border-top-color: #3b82f6;
+    animation: spin 0.8s linear infinite;
   }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   @media (max-height: 640px) {
-    .popup { padding: 24px 20px 22px; border-radius: 24px; }
-    .image-wrap img { max-width: 170px; }
-    .title { font-size: 17px; }
-    .desc { font-size: 13.5px; }
-    .spinner { margin-top: 16px; width: 28px; height: 28px; }
+    .card { padding: 28px 22px; border-radius: 26px; }
+    .image-wrap { min-height: 100px; margin-bottom: 14px; }
+    .image-wrap img { max-width: 130px; max-height: 120px; }
+    .title { font-size: 16px; }
+    .desc  { font-size: 13px; }
+    .spinner { width: 28px; height: 28px; margin-top: 18px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="popup">
-    <div class="image-wrap">
-      <img src="/assets/asset_21.png" alt="بروزرسانی اپلیکیشن">
+  <div class="card">
+    <div class="image-wrap" id="imgWrap">
+      <!-- مسیر نسبی - در WebView با file:///android_asset/ درست کار می‌کند -->
+      <img
+        src="assets/asset_21.png"
+        alt="بروزرسانی اپلیکیشن"
+        onerror="loadFallback(this)"
+      >
     </div>
+
+    <div class="badge">در حال بروزرسانی</div>
+
     <div class="title">اپلیکیشن در حال حاضر در دسترس نیست</div>
     <div class="desc">
       در حال بروزرسانی هستیم.<br>
       لطفاً مدتی صبر کنید و بعداً دوباره تلاش کنید.
     </div>
+
     <div class="spinner"></div>
   </div>
+
+  <script>
+    let triedAlt = false;
+    function loadFallback(img) {
+      if (!triedAlt) {
+        triedAlt = true;
+        img.src = '/assets/asset_21.png'; // تلاش دوم: مسیر مطلق
+        return;
+      }
+      // اگر هر دو شکست خورد، آیکون جایگزین نمایش بده
+      document.getElementById('imgWrap').innerHTML = `
+        <div class="fallback-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </div>`;
+    }
+  </script>
 
 </body>
 </html>
