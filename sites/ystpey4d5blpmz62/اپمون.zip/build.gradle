@@ -1,0 +1,8 @@
+// Root build file for Fire To Phantom (بازی ترسناک سه‌بعدی)
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}
