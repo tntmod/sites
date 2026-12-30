@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سه بازی سه‌بعدی | 3D Games Hub</title>
+<style>
+  :root {
+    --bg: #0b0d17;
+    --card: rgba(25, 28, 45, 0.85);
+    --accent: #ffc107;
+    --accent2: #ff6b6b;
+    --green: #2ecc71;
+    --text: #f2f2f7;
+    --muted: #9fa3b8;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #1c2038, #0b0d17 75%);
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    gap: 10px;
+    overflow-x: hidden;
+  }
+
+  /* نوار بالا: سکه و دکمه تبلیغ */
+  .top-bar {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+
+  .coin-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+
+  .coin-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd700, #ff9900);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #111;
+    font-weight: 900;
+    font-size: 0.85rem;
+    box-shadow: 0 0 10px rgba(255,193,7,0.5);
+  }
+
+  .reward-btn {
+    background: linear-gradient(135deg, var(--accent), #ff9800);
+    color: #111;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255,193,7,0.35);
+  }
+
+  .reward-btn:active { transform: scale(0.96); }
+
+  /* تب‌های انتخاب بازی */
+  .tabs {
+    width: 100%;
+    max-width: 480px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tab-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 10px 6px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(255,193,7,0.25), rgba(255,107,107,0.2));
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(255,193,7,0.2);
+  }
+
+  /* کادر بازی */
+  .game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 420px;
+    background: #101322;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 18px 45px rgba(0,0,0,0.6);
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* HUD روی بازی */
+  .hud {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+
+  .hud-badge {
+    background: rgba(0,0,0,0.55);
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 20, 0.75);
+    backdrop-filter: blur(5px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    text-align: center;
+    z-index: 5;
+  }
+
+  .overlay.hidden { display: none; }
+
+  .overlay h2 {
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+
+  .overlay p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 320px;
+  }
+
+  .play-btn {
+    background: linear-gradient(135deg, var(--green), #27ae60);
+    color: #fff;
+    border: none;
+    padding: 11px 28px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(46,204,113,0.35);
+  }
+
+  /* کنترل‌های موبایل */
+  .controls {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .ctrl-btn {
+    flex: 1;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 14px 0;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    active: scale(0.95);
+  }
+
+  .ctrl-btn:active { background: rgba(255,193,7,0.25); border-color: var(--accent); }
+
+  /* فروشگاه و نوتیفیکیشن */
+  .shop-bar {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .shop-btn {
+    flex: 1;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .shop-btn span { color: var(--accent); }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    background: rgba(20, 24, 40, 0.95);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 99;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+  <!-- نوار سکه و دریافت جایزه -->
+  <div class="top-bar">
+    <div class="coin-box">
+      <span class="coin-icon">$</span>
+      <span id="coinCount">0</span>
+      <span style="font-size:0.75rem; color:var(--muted);">سکه</span>
+    </div>
+    <button class="reward-btn" id="watchAdBtn">🎁 تماشای تبلیغ (+۲۰ سکه)</button>
+  </div>
+
+  <!-- انتخاب بازی -->
+  <div class="tabs">
+    <button class="tab-btn active" data-game="1">🏃 فرار مکعبی</button>
+    <button class="tab-btn" data-game="2">🎯 شکار بلور</button>
+    <button class="tab-btn" data-game="3">🪙 گردآورنده سکه</button>
+  </div>
+
+  <!-- صفحه سه‌بعدی -->
+  <div class="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <div class="hud-badge" id="hudScore">امتیاز: 0</div>
+      <div class="hud-badge" id="hudExtra">آماده</div>
+    </div>
+    <div class="overlay" id="gameOverlay">
+      <h2 id="ovTitle">بازی اول: فرار مکعبی 3D</h2>
+      <p id="ovDesc">با دکمه‌های چپ و راست یا کیبورد (A/D) حرکت کن، از مکعب‌های قرمز رد شو و سکه‌های طلایی را بگیر.</p>
+      <button class="play-btn" id="startGameBtn">شروع بازی</button>
+    </div>
+  </div>
+
+  <!-- کنترل لمسی -->
+  <div class="controls">
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="leftBtn">◀ چپ</button>
+      <button class="ctrl-btn" id="rightBtn">راست ▶</button>
+    </div>
+  </div>
+
+  <!-- فروشگاه سکه -->
+  <div class="shop-bar">
+    <button class="shop-btn" id="buyShieldBtn">🛡️ خرید سپر (۲۰ سکه)</button>
+    <button class="shop-btn" id="testCallbackBtn">🧪 تست کال‌بک (+۲۰ سکه)</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Three.js و Adivery SDK -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/adivery-js@latest/dist/adivery.global.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    // ==========================================
+    // 1. سیستم سکه و کال‌بک جایزه (۲۰ سکه)
+    // ==========================================
+    const ADIVERY_ID = "9a8fa117-8df5-43b4-9ca8-59560f4f974b";
+    const REWARD_AMOUNT = 20;
+    const STORAGE_COINS = "three_games_coins_v1";
+    const STORAGE_SHIELD = "three_games_shield_v1";
+
+    let coins = parseInt(localStorage.getItem(STORAGE_COINS) || "0", 10);
+    let hasShield = localStorage.getItem(STORAGE_SHIELD) === "1";
+
+    const coinCountEl = document.getElementById("coinCount");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function updateCoinUI() {
+      coinCountEl.textContent = coins;
+      localStorage.setItem(STORAGE_COINS, String(coins));
+    }
+
+    // 🔥 تابع کال‌بک اصلی دریافت جایزه: دقیقاً ۲۰ سکه اضافه می‌کند
+    function onRewardCallback(source) {
+      coins += REWARD_AMOUNT;
+      updateCoinUI();
+      showToast(`🎉 ${REWARD_AMOUNT} سکه به حساب شما اضافه شد!`);
+      console.log("Reward callback executed:", source, "Total coins:", coins);
+    }
+
+    // مقداردهی اولیه ادیوری
+    let adiveryReady = false;
+    try {
+      if (typeof Adivery !== "undefined" && Adivery.configure) {
+        Adivery.configure(ADIVERY_ID);
+        adiveryReady = true;
+      }
+    } catch (e) {
+      console.warn("Adivery init error:", e);
+    }
+
+    // درخواست تبلیغ جایزه‌ای (یا تست کال‌بک در صورت عدم پشتیبانی وب)
+    function requestRewardAd() {
+      showToast("در حال بارگذاری تبلیغ جایزه‌ای...");
+      try {
+        if (adiveryReady && typeof Adivery.requestRewardedAd === "function") {
+          Adivery.requestRewardedAd(ADIVERY_ID).then((ad) => {
+            if (ad && typeof ad.show === "function") {
+              ad.show().then((rewarded) => {
+                if (rewarded) {
+                  onRewardCallback("AdiveryRealAd");
+                } else {
+                  showToast("تبلیغ کامل دیده نشد؛ جایزه تعلق نگرفت.");
+                }
+              });
+            } else {
+              // فال‌بک تست
+              setTimeout(() => onRewardCallback("AdiveryFallback"), 800);
+            }
+          }).catch((err) => {
+            console.warn("Adivery rewarded error:", err);
+            showToast("شبکه تبلیغاتی پاسخ نداد؛ اجرای کال‌بک تست...");
+            setTimeout(() => onRewardCallback("TestFallback"), 900);
+          });
+        } else {
+          // حالت تست وب
+          setTimeout(() => onRewardCallback("WebTestCallback"), 900);
+        }
+      } catch (e) {
+        console.warn("Reward ad exception:", e);
+        setTimeout(() => onRewardCallback("ExceptionFallback"), 700);
+      }
+    }
+
+    document.getElementById("watchAdBtn").addEventListener("click", requestRewardAd);
+    document.getElementById("testCallbackBtn").addEventListener("click", () => {
+      onRewardCallback("ManualTestButton");
+    });
+
+    // خرید سپر با ۲۰ سکه
+    document.getElementById("buyShieldBtn").addEventListener("click", () => {
+      if (hasShield) {
+        showToast("شما از قبل سپر دارید!");
+        return;
+      }
+      if (coins < 20) {
+        showToast("سکه کافی ندارید! حداقل ۲۰ سکه لازم است.");
+        return;
+      }
+      coins -= 20;
+      hasShield = true;
+      localStorage.setItem(STORAGE_SHIELD, "1");
+      updateCoinUI();
+      showToast("🛡️ سپر خریداری شد! در بازی اول یک جان اضافه داری.");
+    });
+
+    updateCoinUI();
+
+    // ==========================================
+    // 2. راه‌اندازی Three.js
+    // ==========================================
+    const canvas = document.getElementById("gameCanvas");
+    const wrapper = canvas.parentElement;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0b0d17, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(60, wrapper.clientWidth / wrapper.clientHeight, 0.1, 200);
+    camera.position.set(0, 4.5, 8);
+
+    // نورپردازی
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffe082, 1.1);
+    dirLight.position.set(6, 14, 8);
+    scene.add(dirLight);
+    const pointLight = new THREE.PointLight(0xff6b6b, 1, 30);
+    pointLight.position.set(-6, 5, 4);
+    scene.add(pointLight);
+
+    window.addEventListener("resize", () => {
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    });
+
+    // ==========================================
+    // 3. مدیریت بازی‌ها
+    // ==========================================
+    let currentGame = 1;
+    let isPlaying = false;
+    let score = 0;
+
+    const hudScore = document.getElementById("hudScore");
+    const hudExtra = document.getElementById("hudExtra");
+    const overlay = document.getElementById("gameOverlay");
+    const ovTitle = document.getElementById("ovTitle");
+    const ovDesc = document.getElementById("ovDesc");
+    const startBtn = document.getElementById("startGameBtn");
+
+    let gameObjects = [];
+    let player = null;
+    let clock = new THREE.Clock();
+    let keys = { left: false, right: false, up: false, down: false };
+
+    function clearScene() {
+      gameObjects.forEach(obj => {
+        scene.remove(obj);
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+      gameObjects = [];
+      player = null;
+    }
+
+    function addGameObj(obj) {
+      scene.add(obj);
+      gameObjects.push(obj);
+      return obj;
+    }
+
+    function setScore(val) {
+      score = val;
+      hudScore.textContent = "امتیاز: " + score;
+    }
+
+    // --- Game 1: فرار مکعبی 3D ---
+    let g1Obstacles = [];
+    let g1Coins = [];
+    let g1Speed = 0.16;
+    let g1Lives = 1;
+
+    function initGame1() {
+      clearScene();
+      setScore(0);
+      g1Obstacles = [];
+      g1Coins = [];
+      g1Speed = 0.16;
+      g1Lives = hasShield ? 2 : 1;
+      hudExtra.textContent = "جان: " + g1Lives;
+
+      // زمین
+      const groundGeo = new THREE.PlaneGeometry(14, 80);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x14182b, roughness: 0.8 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.z = -30;
+      addGameObj(ground);
+
+      // خطوط شبکه‌ای
+      const grid = new THREE.GridHelper(14, 14, 0xffc107, 0x232946);
+      grid.position.z = -10;
+      grid.position.y = 0.02;
+      addGameObj(grid);
+
+      // بازیکن
+      const pGeo = new THREE.BoxGeometry(1, 1, 1);
+      const pMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x004455, metalness: 0.4, roughness: 0.2 });
+      player = new THREE.Mesh(pGeo, pMat);
+      player.position.set(0, 0.5, 4);
+      addGameObj(player);
+
+      camera.position.set(0, 4.5, 8.5);
+      camera.lookAt(0, 0.8, -2);
+    }
+
+    function updateGame1(dt) {
+      if (!player) return;
+
+      // حرکت بازیکن
+      const moveSpeed = 6.5 * dt;
+      if (keys.left) player.position.x -= moveSpeed;
+      if (keys.right) player.position.x += moveSpeed;
+      player.position.x = Math.max(-5.5, Math.min(5.5, player.position.x));
+
+      // چرخش ظریف بازیکن
+      player.rotation.y += dt * 1.5;
+
+      // سرعت پیش‌رونده
+      g1Speed = Math.min(0.55, g1Speed + dt * 0.012);
+      setScore(score + Math.floor(dt * 10 * 2));
+
+      // تولید مانع و سکه
+      if (Math.random() < dt * 3.2) {
+        const isCoin = Math.random() < 0.3;
+        const x = (Math.random() - 0.5) * 11;
+        if (isCoin) {
+          const cGeo = new THREE.TorusGeometry(0.35, 0.12, 8, 20);
+          const cMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x553d00 });
+          const coin = new THREE.Mesh(cGeo, cMat);
+          coin.position.set(x, 0.6, -28);
+          scene.add(coin);
+          g1Coins.push(coin);
+        } else {
+          const size = 0.9 + Math.random() * 1.1;
+          const oGeo = new THREE.BoxGeometry(size, size, size);
+          const oMat = new THREE.MeshStandardMaterial({ color: 0xff4757, emissive: 0x3a0000 });
+          const obs = new THREE.Mesh(oGeo, oMat);
+          obs.position.set(x, size / 2, -28);
+          scene.add(obs);
+          g1Obstacles.push(obs);
+        }
+      }
+
+      // آپدیت موانع
+      for (let i = g1Obstacles.length - 1; i >= 0; i--) {
+        const o = g1Obstacles[i];
+        o.position.z += g1Speed * dt * 60;
+        o.rotation.x += dt;
+        o.rotation.y += dt;
+
+        if (Math.abs(o.position.z - player.position.z) < 1.0 &&
+            Math.abs(o.position.x - player.position.x) < 1.0) {
+          // برخورد
+          scene.remove(o);
+          g1Obstacles.splice(i, 1);
+          g1Lives--;
+          hudExtra.textContent = "جان: " + g1Lives;
+          if (g1Lives <= 0) {
+            endGame("به مانع خوردی! امتیاز نهایی: " + score);
+            return;
+          } else {
+            showToast("🛡️ سپر یک جان تو را نجات داد!");
+            hasShield = false;
+            localStorage.removeItem(STORAGE_SHIELD);
+          }
+          continue;
+        }
+        if (o.position.z > 8) {
+          scene.remove(o);
+          g1Obstacles.splice(i, 1);
+        }
+      }
+
+      // آپدیت سکه‌ها
+      for (let i = g1Coins.length - 1; i >= 0; i--) {
+        const c = g1Coins[i];
+        c.position.z += g1Speed * dt * 60;
+        c.rotation.y += dt * 4;
+        if (Math.abs(c.position.z - player.position.z) < 1.1 &&
+            Math.abs(c.position.x - player.position.x) < 1.1) {
+          scene.remove(c);
+          g1Coins.splice(i, 1);
+          setScore(score + 50);
+          coins += 1;
+          updateCoinUI();
+          showToast("+۱ سکه طلایی!");
+          continue;
+        }
+        if (c.position.z > 8) {
+          scene.remove(c);
+          g1Coins.splice(i, 1);
+        }
+      }
+    }
+
+    // --- Game 2: شکارچی بلور 3D ---
+    let g2Targets = [];
+    let g2Raycaster = new THREE.Raycaster();
+    let g2Mouse = new THREE.Vector2();
+    let g2Timer = 30;
+
+    function initGame2() {
+      clearScene();
+      setScore(0);
+      g2Targets = [];
+      g2Timer = 30;
+      hudExtra.textContent = "زمان: " + g2Timer + " ثانیه";
+
+      // زمین و ستاره‌ها
+      const groundGeo = new THREE.PlaneGeometry(20, 20);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x12152b, roughness: 0.9 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -1.5;
+      addGameObj(ground);
+
+      camera.position.set(0, 1.5, 9);
+      camera.lookAt(0, 1, 0);
+
+      // تولید 6 بلور اولیه
+      for (let i = 0; i < 6; i++) spawnG2Target();
+    }
+
+    function spawnG2Target() {
+      const geo = new THREE.OctahedronGeometry(0.55, 0);
+      const color = [0x00e5ff, 0xffc107, 0xff6b6b, 0x2ecc71][Math.floor(Math.random() * 4)];
+      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(
+        (Math.random() - 0.5) * 9,
+        0.5 + Math.random() * 3.5,
+        (Math.random() - 0.5) * 4
+      );
+      mesh.userData = {
+        vx: (Math.random() - 0.5) * 2,
+        vy: (Math.random() - 0.5) * 1.2,
+        phase: Math.random() * Math.PI * 2
+      };
+      scene.add(mesh);
+      g2Targets.push(mesh);
+    }
+
+    function updateGame2(dt) {
+      g2Timer -= dt;
+      hudExtra.textContent = "زمان: " + Math.max(0, g2Timer.toFixed(1)) + " ثانیه";
+      if (g2Timer <= 0) {
+        endGame("زمان تمام شد! امتیاز نهایی: " + score);
+        return;
+      }
+
+      g2Targets.forEach(t => {
+        t.rotation.x += dt * 1.5;
+        t.rotation.y += dt * 2;
+        t.position.x += t.userData.vx * dt;
+        t.position.y += Math.sin(performance.now() * 0.002 + t.userData.phase) * dt * 0.8;
+
+        if (Math.abs(t.position.x) > 4.8) t.userData.vx *= -1;
+        if (t.position.y < 0.5 || t.position.y > 4.2) t.userData.vy *= -1;
+      });
+    }
+
+    function handleGame2Click(clientX, clientY) {
+      if (!isPlaying || currentGame !== 2) return;
+      const rect = canvas.getBoundingClientRect();
+      g2Mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      g2Mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      g2Raycaster.setFromCamera(g2Mouse, camera);
+
+      const intersects = g2Raycaster.intersectObjects(g2Targets);
+      if (intersects.length > 0) {
+        const hit = intersects[0].object;
+        scene.remove(hit);
+        g2Targets = g2Targets.filter(t => t !== hit);
+        setScore(score + 25);
+        spawnG2Target();
+      }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (currentGame === 2) handleGame2Click(e.clientX, e.clientY);
+    });
+
+    // --- Game 3: گردآورنده سکه 3D ---
+    let g3Player = null;
+    let g3Coins = [];
+    let g3Timer = 30;
+
+    function initGame3() {
+      clearScene();
+      setScore(0);
+      g3Coins = [];
+      g3Timer = 30;
+      hudExtra.textContent = "زمان: " + g3Timer + " ثانیه";
+
+      // زمین
+      const groundGeo = new THREE.PlaneGeometry(18, 18);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x151a30, roughness: 0.7 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      addGameObj(ground);
+
+      const grid = new THREE.GridHelper(18, 18, 0x3a4a7a, 0x1e2440);
+      grid.position.y = 0.02;
+      addGameObj(grid);
+
+      // بازیکن (کره درخشان)
+      const pGeo = new THREE.SphereGeometry(0.55, 20, 20);
+      const pMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x005566, roughness: 0.2 });
+      g3Player = new THREE.Mesh(pGeo, pMat);
+      g3Player.position.set(0, 0.55, 0);
+      player = g3Player;
+      addGameObj(g3Player);
+
+      // سکه‌ها
+      for (let i = 0; i < 10; i++) spawnG3Coin();
+
+      camera.position.set(0, 8, 9);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function spawnG3Coin() {
+      const geo = new THREE.CylinderGeometry(0.35, 0.35, 0.12, 16);
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x664400, metalness: 0.6 });
+      const coin = new THREE.Mesh(geo, mat);
+      coin.rotation.x = Math.PI / 2;
+      coin.position.set(
+        (Math.random() - 0.5) * 14,
+        0.7,
+        (Math.random() - 0.5) * 14
+      );
+      scene.add(coin);
+      g3Coins.push(coin);
+    }
+
+    function updateGame3(dt) {
+      if (!g3Player) return;
+      g3Timer -= dt;
+      hudExtra.textContent = "زمان: " + Math.max(0, g3Timer.toFixed(1)) + " ثانیه";
+      if (g3Timer <= 0) {
+        endGame("زمان تمام شد! امتیاز نهایی: " + score);
+        return;
+      }
+
+      const speed = 6 * dt;
+      if (keys.left) g3Player.position.x -= speed;
+      if (keys.right) g3Player.position.x += speed;
+      if (keys.up) g3Player.position.z -= speed;
+      if (keys.down) g3Player.position.z += speed;
+
+      g3Player.position.x = Math.max(-8, Math.min(8, g3Player.position.x));
+      g3Player.position.z = Math.max(-8, Math.min(8, g3Player.position.z));
+
+      for (let i = g3Coins.length - 1; i >= 0; i--) {
+        const c = g3Coins[i];
+        c.rotation.z += dt * 3;
+        const dx = c.position.x - g3Player.position.x;
+        const dz = c.position.z - g3Player.position.z;
+        if (Math.sqrt(dx * dx + dz * dz) < 1.1) {
+          scene.remove(c);
+          g3Coins.splice(i, 1);
+          setScore(score + 20);
+          spawnG3Coin();
+        }
+      }
+    }
+
+    // ==========================================
+    // 4. چرخه اصلی و شروع/پایان
+    // ==========================================
+    function endGame(message) {
+      isPlaying = false;
+      ovTitle.textContent = "بازی تمام شد!";
+      ovDesc.textContent = message;
+      startBtn.textContent = "بازی مجدد";
+      overlay.classList.remove("hidden");
+      hudExtra.textContent = "پایان";
+    }
+
+    function startCurrentGame() {
+      overlay.classList.add("hidden");
+      isPlaying = true;
+      if (currentGame === 1) initGame1();
+      else if (currentGame === 2) initGame2();
+      else if (currentGame === 3) initGame3();
+    }
+
+    startBtn.addEventListener("click", startCurrentGame);
+
+    // تغییر بازی
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentGame = parseInt(btn.dataset.game, 10);
+        isPlaying = false;
+        overlay.classList.remove("hidden");
+
+        if (currentGame === 1) {
+          ovTitle.textContent = "بازی اول: فرار مکعبی 3D";
+          ovDesc.textContent = "با دکمه‌های چپ/راست یا کیبورد (A/D) حرکت کن، از مکعب‌های قرمز فرار کن و سکه‌های طلایی را بگیر.";
+          initGame1();
+        } else if (currentGame === 2) {
+          ovTitle.textContent = "بازی دوم: شکارچی بلور 3D";
+          ovDesc.textContent = "روی بلورهای رنگی شناور در فضا کلیک/لمس کن تا منفجر شوند و امتیاز بگیری. ۳۰ ثانیه فرصت داری!";
+          initGame2();
+        } else {
+          ovTitle.textContent = "بازی سوم: گردآورنده سکه 3D";
+          ovDesc.textContent = "با دکمه‌های جهت‌دار (یا کیبورد WASD) روی زمین حرکت کن و سکه‌های طلایی را جمع کن.";
+          initGame3();
+        }
+        startBtn.textContent = "شروع بازی";
+      });
+    });
+
+    // کنترل‌ها (لمسی + کیبورد)
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+
+    function bindHold(btn, key) {
+      const down = (e) => { e.preventDefault(); keys[key] = true; };
+      const up = (e) => { e.preventDefault(); keys[key] = false; };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("pointercancel", up);
+    }
+
+    bindHold(leftBtn, "left");
+    bindHold(rightBtn, "right");
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = true;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = true;
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") keys.up = true;
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") keys.down = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = false;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = false;
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") keys.up = false;
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") keys.down = false;
+    });
+
+    // رندر اولیه
+    initGame1();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (isPlaying) {
+        if (currentGame === 1) updateGame1(dt);
+        else if (currentGame === 2) updateGame2(dt);
+        else if (currentGame === 3) updateGame3(dt);
+      } else {
+        // چرخش آرام دوربین در حالت منو
+        const t = performance.now() * 0.0005;
+        if (currentGame === 1) camera.position.x = Math.sin(t) * 1.5;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+  </script>
+</body>
+</html>
