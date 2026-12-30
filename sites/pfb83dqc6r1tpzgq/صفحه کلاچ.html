@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحه کلاچه | Safhe Clutche</title>
+
+<!-- فونت فارسی از Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS از CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { vazir: ['Vazirmatn', 'sans-serif'] },
+        animation: {
+          'pulse-slow': 'pulse 2.5s ease-in-out infinite',
+          'float': 'float 10s ease-in-out infinite',
+          'slide-up': 'slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+        },
+        keyframes: {
+          float: {
+            '0%,100%': { transform: 'translate(0,0) scale(1)' },
+            '50%': { transform: 'translate(40px,40px) scale(1.15)' },
+          },
+          slideUp: {
+            from: { opacity: '0', transform: 'translateY(40px)' },
+            to: { opacity: '1', transform: 'translateY(0)' },
+          },
+        },
+      },
+    },
+  };
+</script>
+</head>
+
+<body class="font-vazir min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] overflow-hidden relative">
+
+  <!-- نور پس‌زمینه متحرک -->
+  <div class="absolute -top-24 -right-24 w-[500px] h-[500px] rounded-full bg-[#ff00cc] blur-[120px] opacity-50 animate-float"></div>
+  <div class="absolute -bottom-24 -left-24 w-[500px] h-[500px] rounded-full bg-[#00e5ff] blur-[120px] opacity-50 animate-float [animation-delay:-5s]"></div>
+
+  <!-- کارت اصلی -->
+  <div class="relative z-10 w-[90%] max-w-[420px] rounded-[28px] p-10 text-center
+              bg-white/[0.06] backdrop-blur-xl border border-white/15
+              shadow-[0_25px_60px_rgba(0,0,0,0.5)] animate-slide-up">
+
+    <!-- لوگو -->
+    <div class="w-[110px] h-[110px] mx-auto mb-6 rounded-[26px]
+                bg-gradient-to-br from-[#ff3d81] to-[#ff8c42]
+                flex items-center justify-center text-[55px]
+                shadow-[0_10px_40px_rgba(255,61,129,0.5)] animate-pulse-slow">
+      🎮
+    </div>
+
+    <h1 class="text-white text-[26px] font-black mb-2 tracking-tight">صفحه کلاچه</h1>
+    <p class="text-white/65 text-[15px] leading-7 mb-8">برای شروع بازی، روی دکمه زیر بزن</p>
+
+    <!-- دکمه باز کردن بازی -->
+    <button onclick="openGame()"
+      class="group w-full inline-flex items-center justify-center gap-2.5
+             py-[18px] px-6 rounded-2xl border-0 cursor-pointer font-bold text-[17px] text-white
+             bg-gradient-to-br from-[#ff3d81] to-[#ff8c42]
+             shadow-[0_10px_30px_rgba(255,61,129,0.4)]
+             transition-all duration-300
+             hover:-translate-y-[3px] hover:shadow-[0_15px_40px_rgba(255,61,129,0.6)]
+             active:translate-y-0 active:scale-[0.98]">
+      <svg class="w-[22px] h-[22px] fill-white" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+      <span>باز کردن بازی</span>
+    </button>
+
+    <p class="mt-5 text-[13px] text-white/45 leading-relaxed">
+      اگر بازی باز نشد، مطمئن شو که روی گوشی نصب شده باشه
+    </p>
+  </div>
+
+  <!-- پیام (Toast) -->
+  <div id="toast"
+    class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-[120px] z-20
+           bg-black/90 border border-white/15 text-white
+           px-6 py-3.5 rounded-2xl text-sm text-center max-w-[90%]
+           shadow-[0_10px_30px_rgba(0,0,0,0.4)]
+           transition-transform duration-500 ease-out">
+  </div>
+
+<script>
+  const GAME_SCHEME = 'safheclutch://open';
+
+  function openGame() {
+    const start = Date.now();
+    let didBlur = false;
+
+    const onBlur = () => { didBlur = true; };
+    window.addEventListener('blur', onBlur, { once: true });
+
+    window.location.href = GAME_SCHEME;
+
+    setTimeout(() => {
+      window.removeEventListener('blur', onBlur);
+      if (!didBlur && document.hasFocus() && (Date.now() - start) < 2500) {
+        showToast('بازی روی این گوشی نصب نیست ❌');
+      }
+    }, 2000);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('translate-y-[120px]');
+    t.classList.add('translate-y-0');
+    setTimeout(() => {
+      t.classList.remove('translate-y-0');
+      t.classList.add('translate-y-[120px]');
+    }, 3200);
+  }
+</script>
+
+</body>
+</html>
