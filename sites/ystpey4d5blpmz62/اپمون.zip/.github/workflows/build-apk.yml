@@ -1,0 +1,78 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install platform and build-tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew || true
+
+      - name: Build Debug APK
+        run: |
+          if [ -x ./gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fire-to-phantom-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Publish APK for direct download
+        id: publish
+        continue-on-error: true
+        run: |
+          chmod +x ./upload-apk.sh
+          ./upload-apk.sh
+          link="$(head -n 1 upload-link.txt)"
+          echo "APK download link: $link" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## دانلود مستقیم APK"
+            echo ""
+            echo "[برای دانلود APK کلیک کنید]($link)"
+            echo ""
+            echo "لینک حدود ۱۰ روز فعال است. فایل APK به عنوان Artifact هم در پایین همین صفحه ذخیره شده است."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mapping / reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            app/build/reports/**
+            build/reports/**
+          if-no-files-found: ignore
